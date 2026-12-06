@@ -404,6 +404,16 @@
 <button class="skip" id="skip" type="button">SKIP</button>
 <div class="zoom" id="zoom"><img id="zoomImg" alt="" /></div>
 
+<div class="gate" id="gate">
+  <div class="card" role="dialog" aria-labelledby="gateTitle">
+    <div class="icon">♪</div>
+    <div class="kicker">For your eyes only</div>
+    <h2 id="gateTitle">Open with sound</h2>
+    <p>Turn your volume up, cutie.</p>
+    <button class="go" id="gateGo" type="button">TAP TO OPEN ♥</button>
+  </div>
+</div>
+
 <button class="music" id="music" type="button" aria-label="Toggle music">
   <span class="bars"><i></i><i></i><i></i></span>
 </button>
@@ -541,6 +551,10 @@ function spin(i, dir, dial) {
 // Keyboard: type digits, Backspace, Enter
 let cursor = 0;
 document.addEventListener("keydown", (e) => {
+  if (!$("gate").classList.contains("hide")) {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openGate(); }
+    return;
+  }
   if (unlocked) return;
   if (/^[0-9]$/.test(e.key)) {
     const i = cursor % 4, dial = dials.children[i];
@@ -682,6 +696,14 @@ musicBtn.onclick = () => {
 
 // Try to start right away. Browsers often block sound until the first tap,
 // so the first touch / click / key anywhere also starts it.
+function openGate() {
+  userPaused = false;
+  playMusic();
+  $("gate").classList.add("hide");
+}
+$("gateGo").onclick = openGate;
+$("gate").onclick = (e) => { if (e.target === $("gate")) openGate(); };
+
 sfx = true;
 playMusic();
 function kick(e) {
