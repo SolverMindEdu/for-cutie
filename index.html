@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>A Letter For You</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;600;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet" />
+<style>
+  /* ===================== EDIT ME ===================== */
+  /* PIN, title, hint and letter text are set in the <script> CONFIG at the bottom. */
+  /* =================================================== */
+  :root {
+    --ink: #3a2230;
+    --rose: #e58aa8;
+    --rose-deep: #b8577b;
+    --plum: #6b3a55;
+    --metal-hi: #f6dbe6;
+    --metal-lo: #7d4f66;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Manrope", system-ui, sans-serif;
+    color: var(--ink);
+    overflow: hidden;
+    background: #2b1a2a;
+  }
+
+  /* ---------- Sunset scene ---------- */
+  .scene { position: fixed; inset: 0; overflow: hidden; }
+  .sky {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, #8f7fc9 0%, #d58fc2 32%, #f4a6a0 55%, #ffc98a 68%, #f2b37a 72%, #6f9a5a 74%, #3f6d3a 100%);
+  }
+  .sun {
+    position: absolute; left: 50%; top: 64%; width: 34vmin; height: 34vmin;
+    transform: translate(-50%, -50%); border-radius: 50%;
+    background: radial-gradient(circle, #fff5d6 0%, #ffd79a 35%, rgba(255,190,140,0) 70%);
+    filter: blur(4px);
+    animation: glow 6s ease-in-out infinite alternate;
+  }
+  @keyframes glow { to { transform: translate(-50%, -50%) scale(1.08); opacity: .85; } }
+  .hill {
+    position: absolute; bottom: -10vh; width: 140vw; height: 40vh; border-radius: 50%;
+  }
+  .hill.a { left: -30vw; background: #4e7e45; }
+  .hill.b { right: -40vw; bottom: -14vh; background: #3b6635; }
+  .cloud {
+    position: absolute; height: 6vmin; border-radius: 99px; background: rgba(255,240,245,.45);
+    filter: blur(6px); animation: drift linear infinite;
+  }
+  @keyframes drift { from { transform: translateX(-30vw); } to { transform: translateX(130vw); } }
+  .balloon { position: absolute; right: 9vw; top: 12vh; width: 14vmin; animation: bob 7s ease-in-out infinite; }
+  .kite { position: absolute; left: 14vw; top: 26vh; width: 10vmin; animation: sway 4s ease-in-out infinite; transform-origin: 50% 100%; }
+  @keyframes bob { 50% { transform: translateY(-2.5vh); } }
+  @keyframes sway { 50% { transform: rotate(8deg) translateY(-1vh); } }
+  .scene-blur { position: absolute; inset: 0; backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); background: rgba(255,230,240,.08); }
+
+  .floating-hearts { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
+  .floating-hearts span {
+    position: absolute; bottom: -40px; color: rgba(255,255,255,.7); font-size: 18px;
+    animation: rise linear forwards;
+  }
+  @keyframes rise { to { transform: translateY(-115vh) rotate(25deg); opacity: 0; } }
+
+  /* ---------- Stage ---------- */
+  .stage {
+    position: fixed; inset: 0; z-index: 2;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 24px; text-align: center;
+  }
+  .eyebrow { font-size: 10px; letter-spacing: .28em; text-transform: uppercase; font-weight: 600; opacity: .65; }
+  h1 {
+    font-family: "Playfair Display", serif; font-weight: 800;
+    font-size: clamp(28px, 6vw, 44px); margin: 10px 0 6px; letter-spacing: -.01em;
+  }
+  .status { font-size: 13px; min-height: 1.4em; opacity: .85; transition: color .2s; }
+  .status.err { color: #a3123f; font-weight: 600; }
+
+  /* ---------- Heart padlock ---------- */
+  .lock { position: relative; width: min(300px, 78vw); margin-top: 18px; aspect-ratio: 300 / 330; }
+  .shackle {
+    position: absolute; left: 50%; top: 0; width: 44%; height: 40%;
+    transform: translateX(-50%); transform-origin: 85% 100%;
+    border: 14px solid; border-bottom: none; border-radius: 999px 999px 0 0;
+    border-color: #a88197 #8a5f77 transparent #c9a2b6;
+    box-shadow: inset 0 3px 2px rgba(255,255,255,.25), 0 4px 8px rgba(60,20,40,.25);
+    transition: transform .8s cubic-bezier(.3,1.6,.5,1);
+    z-index: 0;
+  }
+  .lock.open .shackle { transform: translateX(-50%) translateY(-22%) rotate(-28deg); }
+  .heart { position: absolute; left: 0; right: 0; top: 22%; bottom: 0; z-index: 1; }
+  .heart svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 18px 30px rgba(70,20,50,.35)); }
+  .lock.shake .heart { animation: shake .5s; }
+  @keyframes shake {
+    20%, 60% { transform: translateX(-10px) rotate(-2deg); }
+    40%, 80% { transform: translateX(10px) rotate(2deg); }
+  }
+  .led {
+    position: absolute; top: 24%; left: 50%; width: 8px; height: 8px; border-radius: 50%;
+    transform: translateX(-50%); background: #f5d48a; box-shadow: 0 0 8px #ffd98a; z-index: 3;
+  }
+  .lock.bad .led { background: #ff4f7b; box-shadow: 0 0 10px #ff4f7b; }
+  .lock.open .led { background: #8bffb2; box-shadow: 0 0 12px #8bffb2; }
+
+  .controls { position: absolute; z-index: 4; left: 0; right: 0; top: 46%; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .dials { display: flex; gap: 7px; }
+  .dial {
+    width: 40px; height: 66px; border-radius: 10px;
+    background: linear-gradient(180deg, #fff 0%, #f6eef2 50%, #fff 100%);
+    box-shadow: inset 0 0 0 1px rgba(120,60,90,.15), inset 0 -6px 10px rgba(120,60,90,.08), 0 3px 8px rgba(80,20,50,.18);
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 4px 0;
+  }
+  .dial button {
+    width: 22px; height: 16px; border: none; border-radius: 5px; cursor: pointer;
+    background: #fff; box-shadow: 0 0 0 1px rgba(120,60,90,.25); color: var(--ink);
+    font: 700 11px/1 "Manrope", sans-serif;
+  }
+  .dial button:active { transform: scale(.9); background: #fde6ee; }
+  .digit { position: relative; height: 26px; width: 100%; overflow: hidden; font: 800 22px/26px "Manrope", sans-serif; }
+  .digit span { position: absolute; inset: 0; }
+  .digit span.in-up { animation: inUp .2s ease-out; }
+  .digit span.in-down { animation: inDown .2s ease-out; }
+  @keyframes inUp { from { transform: translateY(70%); opacity: 0; } }
+  @keyframes inDown { from { transform: translateY(-70%); opacity: 0; } }
+  .enter {
+    border: none; cursor: pointer; padding: 9px 22px; border-radius: 99px;
+    background: linear-gradient(180deg, #4a2a3c, #2b1724); color: #fff;
+    font: 800 11px/1 "Manrope", sans-serif; letter-spacing: .14em;
+    box-shadow: 0 6px 14px rgba(40,10,30,.35), inset 0 1px 0 rgba(255,255,255,.15);
+    transition: transform .15s;
+  }
+  .enter:hover { transform: translateY(-1px); }
+  .enter:active { transform: scale(.96); }
+  .enter:disabled { opacity: .6; cursor: default; }
+
+  /* ---------- Sound gate ---------- */
+  .gate {
+    position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 24px;
+    background: rgba(60,30,50,.25); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    transition: opacity .5s, visibility .5s;
+  }
+  .gate.hide { opacity: 0; visibility: hidden; }
+  .card {
+    width: min(300px, 100%); padding: 26px 22px 22px; border-radius: 22px; text-align: center;
+    background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(250,236,242,.92));
+    box-shadow: 0 30px 60px rgba(50,15,40,.35), inset 0 0 0 1px rgba(255,255,255,.8);
+  }
+  .card .icon {
+    width: 46px; height: 46px; margin: 0 auto 10px; border-radius: 50%; display: grid; place-items: center;
+    background: radial-gradient(circle at 35% 30%, #f6a9c2, var(--rose-deep)); color: #fff;
+    box-shadow: 0 6px 16px rgba(184,87,123,.45);
+  }
+  .card .kicker { font-size: 9px; letter-spacing: .22em; text-transform: uppercase; color: var(--rose-deep); font-weight: 800; }
+  .card h2 { font-family: "Cormorant Garamond", serif; font-weight: 600; font-size: 30px; margin: 4px 0 6px; }
+  .card p { font-size: 12px; line-height: 1.5; opacity: .75; margin-bottom: 18px; }
+  .card .go {
+    width: 100%; border: none; cursor: pointer; padding: 14px; border-radius: 99px; color: #fff;
+    background: linear-gradient(90deg, #3e2433, var(--rose-deep) 70%, var(--rose));
+    font: 800 11px/1 "Manrope", sans-serif; letter-spacing: .16em;
+    box-shadow: 0 10px 20px rgba(120,40,80,.3);
+  }
+  .card .quiet { margin-top: 10px; background: none; border: none; cursor: pointer; font: 600 11px "Manrope"; color: var(--plum); opacity: .7; }
+
+  /* ---------- Envelope ---------- */
+  .env-wrap {
+    position: fixed; inset: 0; z-index: 9; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 16px; padding: 20px;
+    opacity: 0; visibility: hidden; transition: opacity .7s, visibility .7s;
+  }
+  .env-wrap.show { opacity: 1; visibility: visible; }
+  .env-wrap.gone { opacity: 0; visibility: hidden; transition-duration: .6s; }
+  .env-label { font-size: 13px; letter-spacing: .3em; text-transform: uppercase; font-weight: 800; color: var(--plum); }
+  .env-hint { font-size: 12px; opacity: .7; animation: pulse 1.8s ease-in-out infinite; }
+  .envelope.open ~ .env-hint { visibility: hidden; }
+  @keyframes pulse { 50% { opacity: .3; } }
+  .envelope {
+    position: relative; width: min(340px, 84vw); aspect-ratio: 3 / 2;
+    border: none; padding: 0; background: none; cursor: pointer; perspective: 900px;
+    transform: translateY(30px) scale(.9); transition: transform .8s cubic-bezier(.2,1.3,.4,1);
+    filter: drop-shadow(0 24px 40px rgba(60,20,40,.35));
+  }
+  .env-wrap.show .envelope { transform: none; }
+  .envelope:not(.open):hover { transform: translateY(-3px) rotate(-1deg); }
+  .envelope > span { position: absolute; display: block; }
+  .env-back { inset: 0; border-radius: 18px; background: linear-gradient(180deg, #f1cbbb, #e9bfae); }
+  .env-paper {
+    left: 8%; right: 8%; top: 8%; bottom: 8%; z-index: 1; border-radius: 6px;
+    background: #fffaf4; padding: 22% 12% 0; display: flex !important; flex-direction: column; gap: 9px;
+    transition: transform .9s cubic-bezier(.3,1.2,.5,1) .45s;
+  }
+  .env-paper i { height: 2px; background: rgba(184,87,123,.18); border-radius: 2px; }
+  .env-paper i:last-child { width: 60%; }
+  .env-front {
+    inset: 0; z-index: 2; border-radius: 18px;
+    background: linear-gradient(180deg, #f7ddd0, #f1d2c3);
+    clip-path: polygon(0 38%, 50% 70%, 100% 38%, 100% 100%, 0 100%);
+  }
+  .env-flap {
+    left: 0; right: 0; top: 0; height: 70%; z-index: 3; border-radius: 18px 18px 0 0;
+    background: linear-gradient(180deg, #fffaf2, #f8e6da);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top; transition: transform .6s ease-in, z-index 0s .3s;
+  }
+  .env-seal {
+    left: 50%; top: 70%; z-index: 4; width: 50px; height: 50px; border-radius: 50%;
+    transform: translate(-50%, -50%); display: grid !important; place-items: center;
+    color: rgba(255,220,230,.9); font-size: 18px;
+    background: radial-gradient(circle at 35% 30%, #c4566f, #7c1f36 70%);
+    box-shadow: 0 4px 10px rgba(90,10,30,.45), inset 0 -3px 6px rgba(0,0,0,.25);
+    transition: transform .35s, opacity .35s;
+  }
+  .env-stamp {
+    top: 9%; right: 6%; z-index: 4; width: 34px; height: 38px; border-radius: 3px;
+    background: #f7e3ec; outline: 2px dashed rgba(156,47,82,.35); outline-offset: -4px;
+  }
+  .envelope.open .env-seal { transform: translate(-50%, -50%) scale(1.4); opacity: 0; }
+  .envelope.open .env-flap { transform: rotateX(180deg); z-index: 0; }
+  .envelope.open .env-paper { transform: translateY(-48%); }
+
+  /* ---------- Letter ---------- */
+  .letter-wrap {
+    position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 20px;
+    opacity: 0; visibility: hidden; transition: opacity .8s .3s, visibility .8s .3s;
+  }
+  .letter-wrap.show { opacity: 1; visibility: visible; }
+  .letter {
+    position: relative; width: min(520px, 100%); max-height: 86vh; overflow-y: auto;
+    padding: 72px 36px 36px; border-radius: 6px;
+    background:
+      repeating-linear-gradient(180deg, transparent 0 31px, rgba(184,87,123,.12) 31px 32px),
+      linear-gradient(180deg, #fffaf4, #fbefe6);
+    box-shadow: 0 40px 80px rgba(40,10,30,.45);
+    font-family: "Cormorant Garamond", serif; font-size: 20px; line-height: 32px; text-align: left;
+    transform: translateY(40px) scale(.94); transition: transform .9s cubic-bezier(.2,1.2,.4,1) .3s;
+  }
+  .letter-wrap.show .letter { transform: none; }
+  .letter .seal {
+    position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+    width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 22px;
+    background: radial-gradient(circle at 35% 30%, #e8748f, #9c2f52); box-shadow: 0 6px 14px rgba(120,20,50,.4);
+  }
+  .letter h3 { font-family: "Playfair Display", serif; font-size: 26px; margin-bottom: 8px; color: var(--rose-deep); }
+  .letter p { margin-bottom: 16px; white-space: pre-line; }
+  .letter .sign { text-align: right; font-style: italic; margin-top: 10px; }
+  .letter .sign .name { font-family: "Playfair Display", serif; font-style: normal; font-size: 24px; color: var(--rose-deep); }
+  .letter .date { font-family: "Manrope", sans-serif; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; opacity: .55; margin-bottom: 6px; }
+  .memories { pointer-events: none; }
+  .polaroid {
+    background: #fff; padding: 8px 8px 26px; border-radius: 3px; margin: 0;
+    box-shadow: 0 12px 26px rgba(60,20,40,.28);
+    transform: rotate(var(--tilt)) translateY(30px); opacity: 0;
+    transition: transform .3s; pointer-events: auto;
+  }
+  .letter { z-index: 2; min-height: min(460px, 80vh); }
+  /* Wide screens: photos at the four corners around the letter */
+  @media (min-width: 1000px) {
+    .memories { position: fixed; inset: 0; z-index: 1; }
+    .polaroid { position: absolute; width: clamp(160px, calc((100vw - 620px) / 2 - 50px), 240px); }
+    .p1 { top: 7vh;    right: calc(50% + 290px); }
+    .p2 { top: 9vh;    left:  calc(50% + 290px); }
+    .p3 { bottom: 7vh; right: calc(50% + 300px); }
+    .p4 { bottom: 6vh; left:  calc(50% + 300px); }
+  }
+  /* Phones / narrow: two photos above the letter, two below, overlapping its edges */
+  @media (max-width: 999px) {
+    .letter-wrap { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; overflow-y: auto; padding: 30px 16px 50px; }
+    .letter { max-height: none; overflow: visible; flex-shrink: 0; padding-bottom: 56px; }
+    .memories { position: relative; z-index: 3; width: min(520px, 100%); display: flex; justify-content: space-between; padding: 0 2px; flex-shrink: 0; }
+    .memories.top { margin-bottom: -34px; }
+    .memories.bottom { margin-top: -34px; }
+    .polaroid { width: 41%; }
+  }
+  .letter-wrap.done .polaroid { animation: drop .8s cubic-bezier(.2,1.3,.4,1) var(--d) forwards; }
+  .letter h3, .letter .sign .name { font-family: "Caveat", cursive !important; font-weight: 700; }
+  .letter h3 { font-size: 34px; color: var(--ink) !important; }
+  .letter .sign .name { font-size: 32px !important; color: var(--ink) !important; }
+  .letter .date { text-align: right; font-weight: 800; color: var(--plum); opacity: .8 !important; }
+  .letter .sign { opacity: 0; transform: translateY(8px); transition: opacity .8s, transform .8s; }
+  .letter.done .sign { opacity: 1; transform: none; }
+  .caret {
+    display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -2px;
+    background: var(--rose-deep); animation: blink .8s steps(1) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+  .skip {
+    position: fixed; right: 18px; bottom: 18px; z-index: 15; border: none; cursor: pointer;
+    padding: 12px 22px; border-radius: 99px; background: #fff; color: var(--ink);
+    font: 800 11px/1 "Manrope", sans-serif; letter-spacing: .16em;
+    box-shadow: 0 6px 16px rgba(60,20,40,.25);
+    opacity: 0; visibility: hidden; transition: opacity .4s, visibility .4s;
+  }
+  .skip.show { opacity: 1; visibility: visible; }
+  @keyframes drop { to { opacity: 1; transform: rotate(var(--tilt)); } }
+  .polaroid:hover { transform: rotate(0) scale(1.04) !important; z-index: 2; }
+  .polaroid img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; cursor: zoom-in; background: #f3e6ec; }
+  .zoom {
+    position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 20px;
+    background: rgba(30,10,25,.8); opacity: 0; visibility: hidden; transition: .3s; cursor: zoom-out;
+  }
+  .zoom.show { opacity: 1; visibility: visible; }
+  .zoom img { max-width: 100%; max-height: 90vh; border-radius: 6px; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+
+  /* ---------- Music toggle ---------- */
+  .music {
+    position: fixed; left: 16px; bottom: 16px; z-index: 15; width: 42px; height: 42px; border-radius: 50%;
+    border: none; cursor: pointer; display: grid; place-items: center;
+    background: rgba(255,255,255,.8); color: var(--ink); box-shadow: 0 6px 16px rgba(40,10,30,.25);
+  }
+  .music.playing .bars i { animation: eq .9s ease-in-out infinite; }
+  .bars { display: flex; gap: 2px; align-items: flex-end; height: 14px; }
+  .bars i { width: 3px; height: 100%; background: currentColor; border-radius: 2px; transform-origin: bottom; transform: scaleY(.35); }
+  .bars i:nth-child(2) { animation-delay: .2s !important; }
+  .bars i:nth-child(3) { animation-delay: .4s !important; }
+  @keyframes eq { 50% { transform: scaleY(1); } }
+  #yt { position: fixed; width: 1px; height: 1px; left: -10px; top: -10px; opacity: 0; pointer-events: none; }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<div class="scene" aria-hidden="true">
+  <div class="sky"></div>
+  <div class="sun"></div>
+  <div class="cloud" style="top:10vh;width:22vw;animation-duration:70s;animation-delay:-20s"></div>
+  <div class="cloud" style="top:20vh;width:30vw;animation-duration:95s;animation-delay:-60s"></div>
+  <div class="cloud" style="top:6vh;width:16vw;animation-duration:80s;animation-delay:-5s"></div>
+  <svg class="balloon" viewBox="0 0 100 140">
+    <defs><linearGradient id="bg1" x1="0" x2="1"><stop offset="0" stop-color="#f28aa0"/><stop offset=".5" stop-color="#ffcf8a"/><stop offset="1" stop-color="#e86f8f"/></linearGradient></defs>
+    <path d="M50 5C22 5 8 28 8 48c0 22 22 40 32 56h20c10-16 32-34 32-56C92 28 78 5 50 5z" fill="url(#bg1)"/>
+    <path d="M50 5c-10 10-14 30-12 50 2 18 6 34 6 49M50 5c10 10 14 30 12 50-2 18-6 34-6 49" stroke="#c45478" stroke-width="2" fill="none" opacity=".5"/>
+    <path d="M40 104l4 16M60 104l-4 16" stroke="#6b3a2a" stroke-width="1.5"/>
+    <rect x="41" y="118" width="18" height="14" rx="2" fill="#9b6a43"/>
+  </svg>
+  <svg class="kite" viewBox="0 0 60 120">
+    <path d="M30 0L55 30 30 70 5 30z" fill="#ff9e6b"/><path d="M30 0v70M5 30h50" stroke="#c4553a" stroke-width="2"/>
+    <path d="M30 70c-8 10 8 18 0 28s8 16 0 22" stroke="#fff" stroke-width="1.5" fill="none" opacity=".8"/>
+  </svg>
+  <div class="hill a"></div>
+  <div class="hill b"></div>
+  <div class="scene-blur"></div>
+</div>
+
+<div class="floating-hearts" id="hearts"></div>
+
+<main class="stage" id="stage">
+  <div class="eyebrow">Pin Locked Love Letter</div>
+  <h1 id="title"></h1>
+  <div class="status" id="status" aria-live="polite"></div>
+
+  <div class="lock" id="lock">
+    <div class="shackle"></div>
+    <div class="heart">
+      <svg viewBox="0 0 300 260" aria-hidden="true">
+        <defs>
+          <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#f6dbe6"/><stop offset=".45" stop-color="#a27389"/><stop offset="1" stop-color="#5d3348"/>
+          </linearGradient>
+          <radialGradient id="face" cx=".4" cy=".3" r=".8">
+            <stop offset="0" stop-color="#ffc4d6"/><stop offset=".55" stop-color="#ec8aaa"/><stop offset="1" stop-color="#c5577e"/>
+          </radialGradient>
+        </defs>
+        <path d="M150 255C150 255 8 170 8 82 8 34 44 6 84 6c30 0 52 16 66 40C164 22 186 6 216 6c40 0 76 28 76 76 0 88-142 173-142 173z" fill="url(#rim)"/>
+        <path d="M150 238C150 238 22 162 22 84 22 44 52 20 86 20c28 0 50 16 64 42 14-26 36-42 64-42 34 0 64 24 64 64 0 78-128 154-128 154z" fill="url(#face)"/>
+        <ellipse cx="92" cy="62" rx="44" ry="22" fill="#fff" opacity=".28" transform="rotate(-20 92 62)"/>
+        <circle cx="150" cy="210" r="7" fill="none" stroke="#a2486c" stroke-width="2" opacity=".6"/>
+      </svg>
+    </div>
+    <div class="led"></div>
+    <div class="controls">
+      <div class="dials" id="dials" role="group" aria-label="PIN dials"></div>
+      <button class="enter" id="enter" type="button">ENTER</button>
+    </div>
+  </div>
+</main>
+
+<section class="env-wrap" id="envWrap" aria-hidden="true">
+  <div class="env-label">Unlocked</div>
+  <button class="envelope" id="envelope" type="button" aria-label="Open the letter">
+    <span class="env-back"></span>
+    <span class="env-paper"><i></i><i></i><i></i></span>
+    <span class="env-front"></span>
+    <span class="env-flap"></span>
+    <span class="env-seal">♥</span>
+    <span class="env-stamp"></span>
+  </button>
+  <div class="env-hint">Tap the seal to open</div>
+</section>
+
+<section class="letter-wrap" id="letterWrap" aria-hidden="true">
+  <div class="memories top" id="memTop"></div>
+  <article class="letter">
+    <div class="seal">♥</div>
+    <div class="date" id="letterDate"></div>
+    <h3 id="letterTitle"></h3>
+    <div id="letterBody"></div>
+    <p class="sign"><span id="letterClosing"></span><br /><span class="name" id="letterSign"></span></p>
+  </article>
+  <div class="memories bottom" id="memBottom"></div>
+</section>
+<button class="skip" id="skip" type="button">SKIP</button>
+<div class="zoom" id="zoom"><img id="zoomImg" alt="" /></div>
+
+<button class="music" id="music" type="button" aria-label="Toggle music">
+  <span class="bars"><i></i><i></i><i></i></span>
+</button>
+<div id="yt"></div>
+
+<script>
+/* ===================== EDIT ME ===================== */
+const CONFIG = {
+  pin: "2009",
+  title: "For Your Eyes Only",           // big heading on the lock screen
+  hint: "Enter the 4-digit PIN.",
+  songId: "K2tbQ_g2VbQ",                 // YouTube video id
+  songStart: 0,                          // seconds into the song to start
+  songFile: "song.mp3",                  // used instead of YouTube when this file exists
+  letter: {
+    date: "December 6, 2026",
+    title: "Dear, cutie",
+    paragraphs: [
+      "hii babe,",
+      "i don't really know how to put this into words, but i'm gonna try. i never thought you could love someone this much. i never thought i'd find someone so perfect, loving, kind and beautiful, and then i found u. somehow u became my favourite part of every single day.",
+      "u brought my spark back. my smile, my comfort, my everything. u turned my hardest days into my happiest ones, and u make me feel like i can take on anything, because i know u'll always be there cheering me on. u're never a distraction. u're the reason i keep going. u're the candle that lights up my darkest days.",
+      "i know things haven't always been easy, and i know they won't always be. but every time it gets hard, u remind me why it's worth it. thank u for being patient with me, for believing in me even when i don't believe in myself, and for loving me the way u do. i don't take a single second of it for granted.",
+      "whatever happens, wherever life takes us, my love for u will never fade. no matter what, i'm always just a call away, even a silent one. because a promise is a promise. i love u so much, more than words could ever say.",
+    ],
+    closing: "Yours always,",
+    sign: "bubs",
+  },
+  // Put your photos in the "photos" folder with these names. Captions are optional.
+  // Order: top-left, top-right, bottom-left, bottom-right around the letter.
+  memories: [
+    "photos/photo1.jpg",
+    "photos/photo2.jpg",
+    "photos/photo3.jpg",
+    "photos/photo4.jpg",
+  ],
+};
+/* =================================================== */
+
+const $ = (id) => document.getElementById(id);
+$("title").textContent = CONFIG.title;
+document.title = CONFIG.title;
+const status = $("status");
+status.textContent = CONFIG.hint;
+
+// ---- Letter content
+$("letterTitle").textContent = CONFIG.letter.title;
+const paras = CONFIG.letter.paragraphs.map((t) => {
+  const p = document.createElement("p"); $("letterBody").appendChild(p); return { p, t };
+});
+
+// ---- Typewriter
+let typingDone = false;
+function finishTyping() {
+  if (typingDone) return;
+  typingDone = true;
+  paras.forEach(({ p, t }) => (p.textContent = t));
+  document.querySelectorAll(".caret").forEach((c) => c.remove());
+  document.querySelector(".letter").classList.add("done");
+  $("letterWrap").classList.add("done");
+  $("skip").classList.remove("show");
+}
+async function typeLetter() {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const caret = document.createElement("span");
+  caret.className = "caret";
+  for (const { p, t } of paras) {
+    if (typingDone) return;
+    const text = document.createTextNode("");
+    p.append(text, caret);
+    for (let k = 0; k < t.length; k++) {
+      if (typingDone) return;
+      text.data += t[k];
+      if (k % 3 === 0) tone(1800 + Math.random() * 400, .015, "square", .008);
+      if (k % 12 === 0) caret.scrollIntoView({ block: "nearest" });
+      const ch = t[k];
+      await wait(/[.!?]/.test(ch) ? 260 : /[,—]/.test(ch) ? 120 : 18 + Math.random() * 18);
+    }
+    await wait(400);
+  }
+  caret.remove();
+  finishTyping();
+}
+$("skip").onclick = finishTyping;
+$("letterDate").textContent = CONFIG.letter.date;
+$("letterClosing").textContent = CONFIG.letter.closing;
+$("letterSign").textContent = CONFIG.letter.sign;
+
+// ---- Memories (polaroids). Any photo that is missing just hides itself.
+const tilts = [-6, 5, 4, -5];
+CONFIG.memories.slice(0, 4).forEach((src, i) => {
+  const fig = document.createElement("figure");
+  fig.className = "polaroid p" + (i + 1);
+  fig.style.setProperty("--tilt", tilts[i] + "deg");
+  fig.style.setProperty("--d", 0.3 + i * 0.2 + "s");
+  const img = new Image();
+  img.alt = "A memory";
+  img.onerror = () => (fig.style.visibility = "hidden");
+  img.onclick = () => { $("zoomImg").src = img.src; $("zoom").classList.add("show"); };
+  img.src = src;
+  fig.appendChild(img);
+  $(i < 2 ? "memTop" : "memBottom").appendChild(fig);
+});
+$("zoom").onclick = () => $("zoom").classList.remove("show");
+
+// ---- Dials
+const values = [0, 0, 0, 0];
+const names = ["first", "second", "third", "fourth"];
+const dials = $("dials");
+values.forEach((_, i) => {
+  const d = document.createElement("div");
+  d.className = "dial";
+  d.innerHTML = `
+    <button type="button" aria-label="Increase ${names[i]} digit">+</button>
+    <div class="digit" aria-live="polite"><span>0</span></div>
+    <button type="button" aria-label="Decrease ${names[i]} digit">−</button>`;
+  const [up, , down] = d.children;
+  up.onclick = () => spin(i, 1, d);
+  down.onclick = () => spin(i, -1, d);
+  dials.appendChild(d);
+});
+
+function spin(i, dir, dial) {
+  if (unlocked) return;
+  blip(dir > 0 ? 880 : 660);
+  values[i] = (values[i] + dir + 10) % 10;
+  // Always exactly one digit in the box; it slides in from above or below.
+  const box = dial.querySelector(".digit");
+  const nu = document.createElement("span");
+  nu.textContent = values[i];
+  nu.className = dir > 0 ? "in-up" : "in-down";
+  box.replaceChildren(nu);
+  $("lock").classList.remove("bad");
+}
+
+// Keyboard: type digits, Backspace, Enter
+let cursor = 0;
+document.addEventListener("keydown", (e) => {
+  if (unlocked) return;
+  if (/^[0-9]$/.test(e.key)) {
+    const i = cursor % 4, dial = dials.children[i];
+    const diff = (+e.key - values[i] + 10) % 10;
+    for (let k = 0; k < diff; k++) values[i] = (values[i] + 1) % 10;
+    dial.querySelector(".digit span").textContent = values[i];
+    blip(880); cursor++;
+  } else if (e.key === "Enter") tryUnlock();
+  else if (e.key === "Backspace") cursor = Math.max(0, cursor - 1);
+});
+
+// ---- Unlock
+let unlocked = false, checking = false;
+$("enter").onclick = tryUnlock;
+function tryUnlock() {
+  if (unlocked || checking) return;
+  checking = true;
+  $("enter").disabled = true;
+  status.classList.remove("err");
+  status.textContent = "Checking your code…";
+  setTimeout(() => {
+    checking = false;
+    $("enter").disabled = false;
+    const lock = $("lock");
+    if (values.join("") === CONFIG.pin) {
+      unlocked = true;
+      status.textContent = "Unlocked ♥";
+      lock.classList.add("open");
+      chime();
+      burst(40);
+      setTimeout(() => {
+        $("stage").style.transition = "opacity .6s";
+        $("stage").style.opacity = 0;
+        $("stage").style.pointerEvents = "none";
+        $("envWrap").classList.add("show");
+        $("envWrap").setAttribute("aria-hidden", "false");
+      }, 1100);
+    } else {
+      status.textContent = "Not quite — try again, my love.";
+      status.classList.add("err");
+      lock.classList.add("bad", "shake");
+      buzz();
+      setTimeout(() => lock.classList.remove("shake"), 500);
+      cursor = 0;
+    }
+  }, 700);
+}
+
+// ---- Envelope: tap to break the seal, then the letter opens
+$("envelope").onclick = () => {
+  const env = $("envelope");
+  if (env.classList.contains("open")) return;
+  env.classList.add("open");
+  tone(520, .12, "triangle", .05);
+  setTimeout(chime, 500);
+  setTimeout(() => {
+    $("envWrap").classList.add("gone");
+    $("letterWrap").classList.add("show");
+    $("letterWrap").setAttribute("aria-hidden", "false");
+    burst(25);
+    $("skip").classList.add("show");
+    setTimeout(typeLetter, 1300);
+  }, 1700);
+};
+
+// ---- Hearts
+function heart() {
+  const s = document.createElement("span");
+  s.textContent = "♥";
+  s.style.left = Math.random() * 100 + "vw";
+  s.style.fontSize = 12 + Math.random() * 18 + "px";
+  s.style.animationDuration = 6 + Math.random() * 6 + "s";
+  s.style.color = `hsla(${330 + Math.random() * 30},90%,${80 + Math.random() * 15}%,.8)`;
+  $("hearts").appendChild(s);
+  setTimeout(() => s.remove(), 13000);
+}
+setInterval(heart, 900);
+function burst(n) { for (let k = 0; k < n; k++) setTimeout(heart, k * 40); }
+
+// ---- Little sound effects (Web Audio, no files)
+let ac, sfx = false;
+function tone(freq, dur, type = "sine", vol = .06, when = 0) {
+  if (!sfx) return;
+  ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + when;
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur);
+}
+const blip = (f) => tone(f, .06, "triangle", .04);
+const buzz = () => { tone(180, .18, "square", .03); tone(150, .22, "square", .03, .1); };
+const chime = () => [784, 988, 1175, 1568].forEach((f, i) => tone(f, .6, "sine", .05, i * .12));
+
+// ---- Music
+// Plays "song.mp3" next to this page if it exists; otherwise falls back to the YouTube song.
+let player, ytReady = false, wantPlay = false, audio = null, userPaused = false;
+const musicBtn = $("music");
+
+function loadYouTube() {
+  window.onYouTubeIframeAPIReady = () => {
+    player = new YT.Player("yt", {
+      width: 1, height: 1, videoId: CONFIG.songId,
+      playerVars: { autoplay: 0, controls: 0, loop: 1, playlist: CONFIG.songId, start: CONFIG.songStart, playsinline: 1 },
+      events: {
+        onReady: () => { ytReady = true; player.setVolume(70); if (wantPlay) player.playVideo(); },
+        onStateChange: (e) => musicBtn.classList.toggle("playing", e.data === YT.PlayerState.PLAYING),
+      },
+    });
+  };
+  const tag = document.createElement("script");
+  tag.src = "https://www.youtube.com/iframe_api";
+  document.head.appendChild(tag);
+}
+
+if (CONFIG.songFile) {
+  audio = new Audio(CONFIG.songFile);
+  audio.loop = true;
+  audio.volume = 0.7;
+  audio.addEventListener("error", () => { audio = null; loadYouTube(); });
+  audio.addEventListener("play", () => musicBtn.classList.add("playing"));
+  audio.addEventListener("pause", () => musicBtn.classList.remove("playing"));
+} else loadYouTube();
+
+function playMusic() {
+  wantPlay = true;
+  if (audio) audio.play().catch(() => {});
+  else if (ytReady) player.playVideo();
+}
+function pauseMusic() {
+  if (audio) audio.pause(); else if (ytReady) player.pauseVideo();
+}
+function isPlaying() {
+  return audio ? !audio.paused : ytReady && player.getPlayerState() === YT.PlayerState.PLAYING;
+}
+musicBtn.onclick = () => {
+  if (isPlaying()) { userPaused = true; pauseMusic(); }
+  else { userPaused = false; playMusic(); }
+};
+
+// Try to start right away. Browsers often block sound until the first tap,
+// so the first touch / click / key anywhere also starts it.
+sfx = true;
+playMusic();
+function kick(e) {
+  if (e.target.closest && e.target.closest("#music")) return;
+  ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+  if (ac.state === "suspended") ac.resume();
+  if (!userPaused) playMusic();
+  ["pointerdown", "keydown", "touchstart"].forEach((t) => document.removeEventListener(t, kick, true));
+}
+["pointerdown", "keydown", "touchstart"].forEach((t) => document.addEventListener(t, kick, true));
+</script>
+</body>
+</html>
