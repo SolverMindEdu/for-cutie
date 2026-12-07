@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>i'm sorry 🥺</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Caveat:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet" />
+<style>
+  /* VOICE: sheepish, playful, sweet
+     IDEA: a little apology card that pleads harder each time you say no
+     PICTURE: a round white mochi-cat whose face changes with every answer
+     COLOUR/TYPE: blush pink ground, mint YES, coral NO; Fredoka + Caveat
+     LAYOUT: one centred screen per step; gifts open as cards on top */
+  :root {
+    --bg: #fde7ee;
+    --bg2: #fbd3df;
+    --ink: #4a2433;
+    --rose: #d94f7c;
+    --mint: #7fd3a6;
+    --mint-d: #4fb383;
+    --coral: #ef6a6a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Fredoka", system-ui, sans-serif; color: var(--ink);
+    background:
+      radial-gradient(circle at 20% 15%, #fff4f7 0 12%, transparent 40%),
+      radial-gradient(circle at 85% 80%, #ffe0ea 0 10%, transparent 45%),
+      linear-gradient(160deg, var(--bg), var(--bg2));
+    overflow: hidden;
+  }
+  .dots { position: fixed; inset: 0; pointer-events: none; opacity: .35;
+    background-image: radial-gradient(#f3a6bf 1.2px, transparent 1.6px); background-size: 26px 26px; }
+
+  .screen {
+    position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 18px; padding: 24px; text-align: center;
+    opacity: 0; visibility: hidden; transform: translateY(20px);
+    transition: opacity .5s, transform .5s, visibility .5s;
+  }
+  .screen.on { opacity: 1; visibility: visible; transform: none; }
+
+  h1 { font-weight: 700; font-size: clamp(24px, 6vw, 38px); color: var(--rose); line-height: 1.15; text-wrap: balance; max-width: 16ch; }
+  .sub { font-size: 15px; opacity: .7; min-height: 1.3em; }
+
+  /* ---------- Character ---------- */
+  .mochi { width: min(190px, 46vw); aspect-ratio: 1; position: relative; }
+  .mochi svg { width: 100%; height: 100%; overflow: visible; }
+  .mochi .bob { animation: bob 2.4s ease-in-out infinite; transform-origin: 100px 170px; }
+  @keyframes bob { 50% { transform: translateY(-5px) scaleY(1.02); } }
+  .face > g { display: none; }
+  .mochi[data-mood="sad"] .f-sad,
+  .mochi[data-mood="cry"] .f-cry,
+  .mochi[data-mood="happy"] .f-happy { display: inline; }
+  .mochi .heart-hold { display: none; }
+  .mochi[data-mood="happy"] .heart-hold { display: inline; animation: beat 1s ease-in-out infinite; transform-origin: 100px 150px; }
+  @keyframes beat { 30% { transform: scale(1.12); } }
+  .tear { animation: drip 1.2s ease-in infinite; }
+  .tear.b { animation-delay: .6s; }
+  @keyframes drip { from { transform: translateY(0); opacity: 1; } to { transform: translateY(22px); opacity: 0; } }
+  .mochi.shake { animation: shake .4s; }
+  @keyframes shake { 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+
+  /* ---------- Buttons ---------- */
+  .choices { display: flex; align-items: center; justify-content: center; gap: 18px; min-height: 120px; flex-wrap: wrap; }
+  .btn {
+    border: none; cursor: pointer; color: #fff; font: 700 18px/1 "Fredoka", sans-serif; letter-spacing: .04em;
+    padding: .78em 1.9em; border-radius: .9em; transition: transform .25s cubic-bezier(.3,1.5,.5,1), opacity .25s;
+    box-shadow: 0 6px 0 rgba(0,0,0,.12), 0 10px 20px rgba(120,40,70,.18);
+  }
+  .btn:active { translate: 0 3px; box-shadow: 0 3px 0 rgba(0,0,0,.12); }
+  .yes { background: linear-gradient(180deg, var(--mint), var(--mint-d)); }
+  .no  { background: linear-gradient(180deg, #f48b8b, var(--coral)); }
+  #yes2 { transform-origin: center; }
+
+  /* ---------- Gifts ---------- */
+  .gifts { display: flex; gap: clamp(12px, 4vw, 28px); flex-wrap: wrap; justify-content: center; }
+  .gift {
+    width: clamp(96px, 26vw, 130px); aspect-ratio: 1; border: none; cursor: pointer; border-radius: 20px;
+    background: #fff; box-shadow: 0 10px 24px rgba(150,50,90,.18); position: relative;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    font: 600 13px "Fredoka"; color: var(--rose); letter-spacing: .06em;
+    transition: transform .25s; animation: wiggle 2.8s ease-in-out infinite;
+  }
+  .gift:nth-child(2) { animation-delay: .4s; } .gift:nth-child(3) { animation-delay: .8s; }
+  @keyframes wiggle { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(-5deg); } 90% { transform: rotate(5deg); } 95% { transform: rotate(-3deg); } }
+  .gift:hover { transform: translateY(-4px) scale(1.03); animation: none; }
+  .gift svg { width: 56%; }
+  .gift.opened { animation: none; }
+  .gift.opened::after {
+    content: "✓"; position: absolute; top: -8px; right: -8px; width: 28px; height: 28px; border-radius: 50%;
+    background: var(--mint-d); color: #fff; display: grid; place-items: center; font-size: 15px;
+  }
+
+  /* ---------- Modal ---------- */
+  .modal {
+    position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 18px;
+    background: rgba(80,30,50,.35); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    opacity: 0; visibility: hidden; transition: .35s;
+  }
+  .modal.on { opacity: 1; visibility: visible; }
+  .sheet {
+    width: min(720px, 100%); max-height: 90vh; overflow-y: auto; border-radius: 26px; position: relative;
+    background: #fff6f9; padding: 26px clamp(16px, 4vw, 34px) 30px; box-shadow: 0 30px 70px rgba(80,20,50,.35);
+    transform: scale(.92); transition: transform .4s cubic-bezier(.2,1.3,.4,1);
+  }
+  .modal.on .sheet { transform: none; }
+  .sheet h2 { font: 700 34px/1 "Caveat", cursive; color: var(--rose); text-align: center; margin-bottom: 18px; }
+  .close {
+    position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; border-radius: 50%; border: none; cursor: pointer;
+    background: #fde1ea; color: var(--rose); font: 700 20px/1 "Fredoka";
+  }
+  .pane { display: none; }
+  .pane.on { display: block; }
+
+  /* gift 1: memories */
+  .board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 18px; padding: 6px 4px; }
+  .pol {
+    background: #fff; padding: 8px 8px 26px; border-radius: 3px; box-shadow: 0 10px 22px rgba(80,20,50,.2);
+    transform: rotate(var(--t)); transition: transform .25s;
+  }
+  .pol:hover { transform: rotate(0) scale(1.03); }
+  .pol img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: #f6e3ea; cursor: zoom-in; }
+  .tape { position: relative; }
+  .tape::before {
+    content: ""; position: absolute; top: -12px; left: 50%; width: 64px; height: 20px; translate: -50% 0; rotate: -4deg;
+    background: rgba(255,200,220,.75); z-index: 1;
+  }
+
+  /* gift 2: record player */
+  .player { display: grid; grid-template-columns: auto 1fr; gap: 26px; align-items: center; }
+  .vinyl {
+    width: clamp(130px, 30vw, 200px); aspect-ratio: 1; border-radius: 50%; position: relative;
+    background: repeating-radial-gradient(circle, #1c1418 0 2px, #2a1e24 2px 4px);
+    box-shadow: 0 12px 26px rgba(0,0,0,.3), inset 0 0 0 6px #120c0f;
+    animation: spin 3s linear infinite; animation-play-state: paused;
+  }
+  .vinyl.playing { animation-play-state: running; }
+  .vinyl::before {
+    content: ""; position: absolute; inset: 34%; border-radius: 50%;
+    background: radial-gradient(circle, #1c1418 0 9%, #f59ab8 10% 100%);
+  }
+  .vinyl::after {
+    content: ""; position: absolute; inset: 0; border-radius: 50%;
+    background: conic-gradient(from 30deg, transparent 0 40deg, rgba(255,255,255,.14) 50deg, transparent 70deg 210deg, rgba(255,255,255,.1) 225deg, transparent 245deg);
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .screenbox { background: #fde1ea; border-radius: 18px; padding: 18px; }
+  .track { font-weight: 700; font-size: 18px; }
+  .artist { font-size: 14px; opacity: .65; margin-bottom: 14px; }
+  .bar { height: 8px; border-radius: 99px; background: #f6c2d3; cursor: pointer; position: relative; }
+  .bar i { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: inherit; background: var(--rose); }
+  .times { display: flex; justify-content: space-between; font-size: 12px; opacity: .6; margin: 6px 0 12px; }
+  .ctrls { display: flex; justify-content: center; gap: 14px; }
+  .ctrls button {
+    width: 52px; height: 52px; border-radius: 50%; border: none; cursor: pointer;
+    background: var(--rose); color: #fff; font-size: 20px; box-shadow: 0 6px 14px rgba(217,79,124,.35);
+  }
+  .ctrls button.small { width: 44px; height: 44px; background: #fff; color: var(--rose); font-size: 16px; align-self: center; }
+
+  /* gift 3: note */
+  .note {
+    font: 500 20px/32px "Cormorant Garamond", serif; padding: 6px 6px 0; white-space: pre-line;
+    background: repeating-linear-gradient(180deg, transparent 0 31px, rgba(217,79,124,.14) 31px 32px);
+    min-height: 260px;
+  }
+  .note .sig { display: block; text-align: right; font: 700 28px "Caveat"; margin-top: 8px; }
+  .caret { display: inline-block; width: 2px; height: 1em; background: var(--rose); vertical-align: -2px; animation: blink .8s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .zoom { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 20px; background: rgba(40,10,25,.85); opacity: 0; visibility: hidden; transition: .3s; cursor: zoom-out; }
+  .zoom.on { opacity: 1; visibility: visible; }
+  .zoom img { max-width: 100%; max-height: 90vh; border-radius: 8px; }
+
+  .float { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
+  .float span { position: absolute; bottom: -30px; animation: up linear forwards; }
+  @keyframes up { to { transform: translateY(-110vh) rotate(30deg); opacity: 0; } }
+
+  @media (max-width: 560px) {
+    .player { grid-template-columns: 1fr; justify-items: center; }
+    .screenbox { width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="dots"></div>
+<div class="float" id="float"></div>
+
+<!-- The character, reused on every screen -->
+<template id="mochiTpl">
+  <div class="mochi" data-mood="sad">
+    <svg viewBox="0 0 200 200" aria-hidden="true">
+      <ellipse cx="100" cy="184" rx="58" ry="8" fill="#e9a9bd" opacity=".5"/>
+      <g class="bob">
+        <path d="M52 62 L44 22 L80 46 Z" fill="#fff" stroke="#3a1f2a" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M148 62 L156 22 L120 46 Z" fill="#fff" stroke="#3a1f2a" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M52 40 L58 52 L68 46 Z" fill="#f7b6c8"/><path d="M148 40 L142 52 L132 46 Z" fill="#f7b6c8"/>
+        <path d="M100 38 C150 38 176 76 176 118 C176 158 146 178 100 178 C54 178 24 158 24 118 C24 76 50 38 100 38 Z" fill="#fff" stroke="#3a1f2a" stroke-width="4"/>
+        <ellipse cx="62" cy="122" rx="12" ry="7" fill="#f7b6c8" opacity=".8"/>
+        <ellipse cx="138" cy="122" rx="12" ry="7" fill="#f7b6c8" opacity=".8"/>
+        <g class="face">
+          <g class="f-sad">
+            <path d="M62 96 Q72 88 82 96" stroke="#3a1f2a" stroke-width="4" fill="none" stroke-linecap="round" transform="rotate(-16 72 92)"/>
+            <path d="M118 96 Q128 88 138 96" stroke="#3a1f2a" stroke-width="4" fill="none" stroke-linecap="round" transform="rotate(16 128 92)"/>
+            <circle cx="74" cy="110" r="7" fill="#3a1f2a"/><circle cx="126" cy="110" r="7" fill="#3a1f2a"/>
+            <circle cx="76" cy="107" r="2.4" fill="#fff"/><circle cx="128" cy="107" r="2.4" fill="#fff"/>
+            <path d="M90 136 Q100 128 110 136" stroke="#3a1f2a" stroke-width="4" fill="none" stroke-linecap="round"/>
+          </g>
+          <g class="f-cry">
+            <path d="M62 108 L84 104" stroke="#3a1f2a" stroke-width="4" stroke-linecap="round"/>
+            <path d="M116 104 L138 108" stroke="#3a1f2a" stroke-width="4" stroke-linecap="round"/>
+            <path d="M68 114 Q74 120 80 114" stroke="#3a1f2a" stroke-width="3" fill="none"/>
+            <path d="M120 114 Q126 120 132 114" stroke="#3a1f2a" stroke-width="3" fill="none"/>
+            <path class="tear" d="M70 120 q-5 9 0 12 q5 -3 0 -12 Z" fill="#8fd0f5"/>
+            <path class="tear b" d="M130 120 q-5 9 0 12 q5 -3 0 -12 Z" fill="#8fd0f5"/>
+            <ellipse cx="100" cy="140" rx="10" ry="8" fill="#3a1f2a"/>
+            <ellipse cx="100" cy="143" rx="6" ry="3.5" fill="#ef7c9c"/>
+          </g>
+          <g class="f-happy">
+            <path d="M64 108 Q74 96 84 108" stroke="#3a1f2a" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+            <path d="M116 108 Q126 96 136 108" stroke="#3a1f2a" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+            <path d="M88 126 Q100 142 112 126 Z" fill="#3a1f2a"/>
+            <path d="M93 131 Q100 138 107 131" fill="#ef7c9c"/>
+          </g>
+        </g>
+        <g class="heart-hold">
+          <path d="M100 176 C70 156 66 136 80 128 C90 122 98 130 100 136 C102 130 110 122 120 128 C134 136 130 156 100 176 Z" fill="#f2577f" stroke="#3a1f2a" stroke-width="3.5"/>
+          <ellipse cx="70" cy="150" rx="11" ry="9" fill="#fff" stroke="#3a1f2a" stroke-width="3.5"/>
+          <ellipse cx="130" cy="150" rx="11" ry="9" fill="#fff" stroke="#3a1f2a" stroke-width="3.5"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+</template>
+
+<!-- Step 1 -->
+<section class="screen on" id="s1">
+  <div class="slot"></div>
+  <h1>okay… are you still mad at me? 🥺</h1>
+  <div class="choices">
+    <button class="btn yes" id="yes1" type="button">YES</button>
+    <button class="btn no" id="no1" type="button">NO</button>
+  </div>
+</section>
+
+<!-- Step 2: the pleading -->
+<section class="screen" id="s2">
+  <div class="slot"></div>
+  <h1 id="plea">come on, i said i'm sorryyy 😭</h1>
+  <p class="sub">so… forgive me?</p>
+  <div class="choices">
+    <button class="btn yes" id="yes2" type="button">YES</button>
+    <button class="btn no" id="no2" type="button">NO</button>
+  </div>
+</section>
+
+<!-- Step 3: forgiven -->
+<section class="screen" id="s3">
+  <div class="slot"></div>
+  <h1>i knew you'd say yes 💕</h1>
+  <p class="sub">i got you something. open them all!</p>
+  <div class="gifts">
+    <button class="gift" data-g="1" type="button"><svg viewBox="0 0 64 64"><use href="#box"/></svg>GIFT 1</button>
+    <button class="gift" data-g="2" type="button"><svg viewBox="0 0 64 64"><use href="#box"/></svg>GIFT 2</button>
+    <button class="gift" data-g="3" type="button"><svg viewBox="0 0 64 64"><use href="#box"/></svg>GIFT 3</button>
+  </div>
+</section>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <g id="box">
+      <rect x="10" y="28" width="44" height="30" rx="4" fill="#f7b6c8" stroke="#3a1f2a" stroke-width="3"/>
+      <rect x="6" y="20" width="52" height="11" rx="3" fill="#f59ab8" stroke="#3a1f2a" stroke-width="3"/>
+      <rect x="28" y="20" width="8" height="38" fill="#d94f7c"/>
+      <path d="M32 20 C22 6 10 12 18 19 Z M32 20 C42 6 54 12 46 19 Z" fill="#d94f7c" stroke="#3a1f2a" stroke-width="3" stroke-linejoin="round"/>
+    </g>
+  </defs>
+</svg>
+
+<div class="modal" id="modal">
+  <div class="sheet" role="dialog">
+    <button class="close" id="close" type="button" aria-label="Close">×</button>
+
+    <div class="pane" id="g1">
+      <h2>captured memories</h2>
+      <div class="board" id="board"></div>
+    </div>
+
+    <div class="pane" id="g2">
+      <h2>a song that reminds me of us</h2>
+      <div class="player">
+        <div class="vinyl" id="vinyl"></div>
+        <div class="screenbox">
+          <div class="track" id="trackName"></div>
+          <div class="artist" id="trackArtist"></div>
+          <div class="bar" id="bar"><i id="fill"></i></div>
+          <div class="times"><span id="cur">0:00</span><span id="dur">0:00</span></div>
+          <div class="ctrls">
+            <button class="small" id="back10" type="button" aria-label="Back 10 seconds">↺</button>
+            <button id="pp" type="button" aria-label="Play">▶</button>
+            <button class="small" id="fwd10" type="button" aria-label="Forward 10 seconds">↻</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pane" id="g3">
+      <h2>one more thing…</h2>
+      <div class="note" id="note"></div>
+    </div>
+  </div>
+</div>
+<div class="zoom" id="zoom"><img id="zoomImg" alt="" /></div>
+
+<script>
+{
+/* ===================== EDIT ME ===================== */
+const CONFIG = {
+  photos: ["../photos/photo1.jpg", "../photos/photo2.jpg", "../photos/photo3.jpg", "../photos/photo4.jpg"],
+  song: { file: "../song.mp3", name: "Kiss Me", artist: "Sixpence None The Richer" },
+  pleas: [
+    "come on, i said i'm sorryyy 😭",
+    "pleaseee 🥺",
+    "i'll get you food 🍟",
+    "and dessert. ANY dessert 🍰",
+    "you're breaking my heart 💔",
+    "pretty please with a cherry on top 🍒",
+    "okay now you're just being mean 😭",
+    "the yes button is RIGHT THERE",
+    "i'm not leaving until you say yes 😤",
+  ],
+  note: "i'm really sorry, babe. i know i messed up and you didn't deserve that.\n\nyou mean everything to me and the last thing i ever want is to make you feel bad. thank you for always being patient with me, even when i'm being an idiot.\n\ni promise i'll do better. now come here and let me make it up to you 🫶",
+  sign: "bubs",
+};
+/* =================================================== */
+
+const $ = (id) => document.getElementById(id);
+
+// put a character on every screen
+const tpl = $("mochiTpl");
+document.querySelectorAll(".slot").forEach((s) => s.replaceWith(tpl.content.cloneNode(true)));
+const mochis = document.querySelectorAll(".mochi");
+document.querySelector("#s2 .mochi").dataset.mood = "cry";
+document.querySelector("#s3 .mochi").dataset.mood = "happy";
+
+function go(id) {
+  document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === id));
+}
+
+// ---- sounds (tiny, no files)
+let ac;
+function tone(f, d, type = "sine", v = .05, w = 0) {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + w;
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d);
+  } catch (e) {}
+}
+const pop = () => tone(660, .12, "triangle");
+const boop = () => { tone(300, .15, "square", .025); tone(220, .2, "square", .025, .08); };
+const yay = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .4, "sine", .05, i * .1));
+
+function hearts(n, chars = "💖💕💗🩷") {
+  for (let i = 0; i < n; i++) setTimeout(() => {
+    const s = document.createElement("span");
+    s.textContent = [...chars][Math.floor(Math.random() * [...chars].length)];
+    s.style.left = Math.random() * 100 + "vw";
+    s.style.fontSize = 16 + Math.random() * 22 + "px";
+    s.style.animationDuration = 3 + Math.random() * 3 + "s";
+    $("float").appendChild(s);
+    setTimeout(() => s.remove(), 6500);
+  }, i * 60);
+}
+
+// ---- step 1
+$("yes1").onclick = () => { boop(); go("s2"); };
+$("no1").onclick = forgiven;
+
+// ---- step 2: every NO shrinks NO and grows YES
+let noCount = 0;
+$("no2").onclick = () => {
+  noCount++;
+  boop();
+  const m = document.querySelector("#s2 .mochi");
+  m.classList.remove("shake"); void m.offsetWidth; m.classList.add("shake");
+  $("plea").textContent = CONFIG.pleas[Math.min(noCount, CONFIG.pleas.length - 1)];
+  $("yes2").style.fontSize = 18 * (1 + noCount * 0.3) + "px";
+  const noScale = Math.max(0, 1 - noCount * 0.14);
+  $("no2").style.transform = `scale(${noScale})`;
+  if (noScale < 0.35) $("no2").style.opacity = noScale * 2;
+  if (noScale <= 0.02) $("no2").style.display = "none";
+};
+$("yes2").onclick = forgiven;
+
+function forgiven() {
+  pop(); yay(); hearts(40);
+  go("s3");
+}
+
+// ---- gifts
+const modal = $("modal");
+document.querySelectorAll(".gift").forEach((b) => (b.onclick = () => openGift(b.dataset.g, b)));
+function openGift(n, btn) {
+  pop();
+  btn.classList.add("opened");
+  document.querySelectorAll(".pane").forEach((p) => p.classList.toggle("on", p.id === "g" + n));
+  modal.classList.add("on");
+  if (n === "3") typeNote();
+  if (n === "2" && audio.paused) audio.play().catch(() => {});
+}
+function closeModal() { modal.classList.remove("on"); }
+$("close").onclick = closeModal;
+modal.onclick = (e) => { if (e.target === modal) closeModal(); };
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeModal(); $("zoom").classList.remove("on"); } });
+
+// gift 1: polaroids
+const tilts = [-4, 3, 2.5, -3];
+CONFIG.photos.forEach((src, i) => {
+  const f = document.createElement("figure");
+  f.className = "pol" + (i % 2 ? "" : " tape");
+  f.style.setProperty("--t", tilts[i % 4] + "deg");
+  const img = new Image();
+  img.src = src; img.alt = "a memory of us";
+  img.onerror = () => f.remove();
+  img.onclick = () => { $("zoomImg").src = src; $("zoom").classList.add("on"); };
+  f.appendChild(img);
+  $("board").appendChild(f);
+});
+$("zoom").onclick = () => $("zoom").classList.remove("on");
+
+// gift 2: record player
+const audio = new Audio(CONFIG.song.file);
+audio.loop = true;
+$("trackName").textContent = CONFIG.song.name;
+$("trackArtist").textContent = CONFIG.song.artist;
+const fmt = (s) => isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}` : "0:00";
+audio.addEventListener("loadedmetadata", () => ($("dur").textContent = fmt(audio.duration)));
+audio.addEventListener("timeupdate", () => {
+  $("cur").textContent = fmt(audio.currentTime);
+  $("fill").style.width = (audio.currentTime / audio.duration) * 100 + "%";
+});
+audio.addEventListener("play", () => { $("pp").textContent = "❚❚"; $("pp").setAttribute("aria-label", "Pause"); $("vinyl").classList.add("playing"); });
+audio.addEventListener("pause", () => { $("pp").textContent = "▶"; $("pp").setAttribute("aria-label", "Play"); $("vinyl").classList.remove("playing"); });
+$("pp").onclick = () => (audio.paused ? audio.play().catch(() => {}) : audio.pause());
+$("back10").onclick = () => (audio.currentTime = Math.max(0, audio.currentTime - 10));
+$("fwd10").onclick = () => (audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + 10));
+$("bar").onclick = (e) => {
+  const r = e.currentTarget.getBoundingClientRect();
+  if (audio.duration) audio.currentTime = ((e.clientX - r.left) / r.width) * audio.duration;
+};
+
+// gift 3: note types itself the first time
+let typed = false;
+async function typeNote() {
+  if (typed) return;
+  typed = true;
+  const note = $("note");
+  const text = document.createTextNode("");
+  const caret = document.createElement("span");
+  caret.className = "caret";
+  note.append(text, caret);
+  for (const ch of CONFIG.note) {
+    text.data += ch;
+    await new Promise((r) => setTimeout(r, /[.!?]/.test(ch) ? 220 : /[,\n]/.test(ch) ? 110 : 22 + Math.random() * 20));
+  }
+  caret.remove();
+  const sig = document.createElement("span");
+  sig.className = "sig";
+  sig.textContent = "— " + CONFIG.sign;
+  note.appendChild(sig);
+  hearts(14);
+}
+}
+</script>
+</body>
+</html>
