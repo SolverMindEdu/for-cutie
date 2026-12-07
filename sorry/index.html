@@ -218,7 +218,7 @@
 <!-- Step 3: forgiven -->
 <section class="screen" id="s3">
   <div class="slot"></div>
-  <h1>i knew you weren't mad 💕</h1>
+  <h1>yayyy, thank you 🥹💕</h1>
   <p class="sub">i got you something. open them all!</p>
   <div class="gifts">
     <button class="gift" data-g="1" type="button"><svg viewBox="0 0 64 64"><use href="#box"/></svg>GIFT 1</button>
@@ -348,7 +348,31 @@ $("yes1").onclick = () => {
   $("yes1").style.transform = `scale(${yesScale})`;
   if (yesScale < 0.35) $("yes1").style.opacity = yesScale * 2;
   if (yesScale <= 0.02) $("yes1").style.display = "none";
+  hop($("yes1"));
 };
+
+// jump the button to a random spot on screen, away from the NO button
+function hop(btn) {
+  const r = btn.getBoundingClientRect();
+  const no = $("no1").getBoundingClientRect();
+  const pad = 16, W = innerWidth, H = innerHeight;
+  let x, y, tries = 0;
+  do {
+    x = pad + Math.random() * Math.max(0, W - r.width - pad * 2);
+    y = pad + Math.random() * Math.max(0, H - r.height - pad * 2);
+    tries++;
+  } while (tries < 30 && x < no.right + 20 && x + r.width > no.left - 20 && y < no.bottom + 20 && y + r.height > no.top - 20);
+  if (btn.style.position !== "fixed") {
+    btn.style.position = "fixed";
+    btn.style.left = r.left + "px";
+    btn.style.top = r.top + "px";
+    btn.style.zIndex = 6;
+    void btn.offsetWidth;
+  }
+  btn.style.transition = "left .35s cubic-bezier(.3,1.4,.5,1), top .35s cubic-bezier(.3,1.4,.5,1), transform .25s, opacity .25s";
+  btn.style.left = x + "px";
+  btn.style.top = y + "px";
+}
 $("no1").onclick = forgiven;
 
 function forgiven() {
