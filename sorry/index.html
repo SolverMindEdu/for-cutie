@@ -72,9 +72,9 @@
     box-shadow: 0 6px 0 rgba(0,0,0,.12), 0 10px 20px rgba(120,40,70,.18);
   }
   .btn:active { translate: 0 3px; box-shadow: 0 3px 0 rgba(0,0,0,.12); }
-  .yes { background: linear-gradient(180deg, var(--mint), var(--mint-d)); }
-  .no  { background: linear-gradient(180deg, #f48b8b, var(--coral)); }
-  #yes2 { transform-origin: center; }
+  .good { background: linear-gradient(180deg, var(--mint), var(--mint-d)); }
+  .bad  { background: linear-gradient(180deg, #f48b8b, var(--coral)); }
+  #plea { font-weight: 600; font-size: 18px; color: var(--rose); opacity: 1; }
 
   /* ---------- Gifts ---------- */
   .gifts { display: flex; gap: clamp(12px, 4vw, 28px); flex-wrap: wrap; justify-content: center; }
@@ -241,27 +241,17 @@
 <section class="screen on" id="s1">
   <div class="slot"></div>
   <h1>okay… are you still mad at me? 🥺</h1>
+  <p class="sub" id="plea"></p>
   <div class="choices">
-    <button class="btn yes" id="yes1" type="button">YES</button>
-    <button class="btn no" id="no1" type="button">NO</button>
-  </div>
-</section>
-
-<!-- Step 2: the pleading -->
-<section class="screen" id="s2">
-  <div class="slot"></div>
-  <h1 id="plea">come on, i said i'm sorryyy 😭</h1>
-  <p class="sub">so… forgive me?</p>
-  <div class="choices">
-    <button class="btn yes" id="yes2" type="button">YES</button>
-    <button class="btn no" id="no2" type="button">NO</button>
+    <button class="btn bad" id="yes1" type="button">YES</button>
+    <button class="btn good" id="no1" type="button">NO</button>
   </div>
 </section>
 
 <!-- Step 3: forgiven -->
 <section class="screen" id="s3">
   <div class="slot"></div>
-  <h1>i knew you'd say yes 💕</h1>
+  <h1>i knew you weren't mad 💕</h1>
   <p class="sub">i got you something. open them all!</p>
   <div class="gifts">
     <button class="gift" data-g="1" type="button"><svg viewBox="0 0 64 64"><use href="#box"/></svg>GIFT 1</button>
@@ -330,8 +320,8 @@ const CONFIG = {
     "you're breaking my heart 💔",
     "pretty please with a cherry on top 🍒",
     "okay now you're just being mean 😭",
-    "the yes button is RIGHT THERE",
-    "i'm not leaving until you say yes 😤",
+    "the NO button is RIGHT THERE",
+    "i'm not leaving until you say no 😤",
   ],
   note: "i'm really sorry, babe. i know i messed up and you didn't deserve that.\n\nyou mean everything to me and the last thing i ever want is to make you feel bad. thank you for always being patient with me, even when i'm being an idiot.\n\ni promise i'll do better. now come here and let me make it up to you 🫶",
   sign: "bubs",
@@ -344,7 +334,6 @@ const $ = (id) => document.getElementById(id);
 const tpl = $("mochiTpl");
 document.querySelectorAll(".slot").forEach((s) => s.replaceWith(tpl.content.cloneNode(true)));
 const mochis = document.querySelectorAll(".mochi");
-document.querySelector("#s2 .mochi").dataset.mood = "cry";
 document.querySelector("#s3 .mochi").dataset.mood = "happy";
 
 function go(id) {
@@ -378,25 +367,22 @@ function hearts(n, chars = "💖💕💗🩷") {
   }, i * 60);
 }
 
-// ---- step 1
-$("yes1").onclick = () => { boop(); go("s2"); };
-$("no1").onclick = forgiven;
-
-// ---- step 2: every NO shrinks NO and grows YES
-let noCount = 0;
-$("no2").onclick = () => {
-  noCount++;
+// ---- the question: YES (still mad) makes the cat plead; only NO moves on
+let madCount = 0;
+$("yes1").onclick = () => {
+  madCount++;
   boop();
-  const m = document.querySelector("#s2 .mochi");
+  const m = document.querySelector("#s1 .mochi");
+  m.dataset.mood = "cry";
   m.classList.remove("shake"); void m.offsetWidth; m.classList.add("shake");
-  $("plea").textContent = CONFIG.pleas[Math.min(noCount, CONFIG.pleas.length - 1)];
-  $("yes2").style.fontSize = 18 * (1 + noCount * 0.3) + "px";
-  const noScale = Math.max(0, 1 - noCount * 0.14);
-  $("no2").style.transform = `scale(${noScale})`;
-  if (noScale < 0.35) $("no2").style.opacity = noScale * 2;
-  if (noScale <= 0.02) $("no2").style.display = "none";
+  $("plea").textContent = CONFIG.pleas[Math.min(madCount - 1, CONFIG.pleas.length - 1)];
+  $("no1").style.fontSize = 18 * (1 + madCount * 0.3) + "px";
+  const yesScale = Math.max(0, 1 - madCount * 0.14);
+  $("yes1").style.transform = `scale(${yesScale})`;
+  if (yesScale < 0.35) $("yes1").style.opacity = yesScale * 2;
+  if (yesScale <= 0.02) $("yes1").style.display = "none";
 };
-$("yes2").onclick = forgiven;
+$("no1").onclick = forgiven;
 
 function forgiven() {
   pop(); yay(); hearts(40);
