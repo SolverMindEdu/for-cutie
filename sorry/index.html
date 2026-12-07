@@ -47,7 +47,14 @@
   .sub { font-size: 15px; opacity: .7; min-height: 1.3em; }
 
   /* ---------- Character ---------- */
-  .mochi { width: min(190px, 46vw); aspect-ratio: 1; position: relative; }
+  .mochi { width: min(250px, 60vw, 34vh); position: relative; }
+  .mochi .bear {
+    display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 28px;
+    border: 6px solid #fff; box-shadow: 0 16px 34px rgba(150,50,90,.25);
+    rotate: -3deg; animation: bob 2.4s ease-in-out infinite;
+  }
+  .mochi[data-mood="happy"] .bear { rotate: 3deg; animation: hop .9s ease-in-out infinite; }
+  @keyframes hop { 50% { transform: translateY(-10px) scale(1.03); } }
   .mochi svg { width: 100%; height: 100%; overflow: visible; }
   .mochi .bob { animation: bob 2.4s ease-in-out infinite; transform-origin: 100px 170px; }
   @keyframes bob { 50% { transform: translateY(-5px) scaleY(1.02); } }
@@ -193,47 +200,7 @@
 <!-- The character, reused on every screen -->
 <template id="mochiTpl">
   <div class="mochi" data-mood="sad">
-    <svg viewBox="0 0 200 200" aria-hidden="true">
-      <ellipse cx="100" cy="184" rx="58" ry="8" fill="#e9a9bd" opacity=".5"/>
-      <g class="bob">
-        <path d="M52 62 L44 22 L80 46 Z" fill="#fff" stroke="#3a1f2a" stroke-width="4" stroke-linejoin="round"/>
-        <path d="M148 62 L156 22 L120 46 Z" fill="#fff" stroke="#3a1f2a" stroke-width="4" stroke-linejoin="round"/>
-        <path d="M52 40 L58 52 L68 46 Z" fill="#f7b6c8"/><path d="M148 40 L142 52 L132 46 Z" fill="#f7b6c8"/>
-        <path d="M100 38 C150 38 176 76 176 118 C176 158 146 178 100 178 C54 178 24 158 24 118 C24 76 50 38 100 38 Z" fill="#fff" stroke="#3a1f2a" stroke-width="4"/>
-        <ellipse cx="62" cy="122" rx="12" ry="7" fill="#f7b6c8" opacity=".8"/>
-        <ellipse cx="138" cy="122" rx="12" ry="7" fill="#f7b6c8" opacity=".8"/>
-        <g class="face">
-          <g class="f-sad">
-            <path d="M62 96 Q72 88 82 96" stroke="#3a1f2a" stroke-width="4" fill="none" stroke-linecap="round" transform="rotate(-16 72 92)"/>
-            <path d="M118 96 Q128 88 138 96" stroke="#3a1f2a" stroke-width="4" fill="none" stroke-linecap="round" transform="rotate(16 128 92)"/>
-            <circle cx="74" cy="110" r="7" fill="#3a1f2a"/><circle cx="126" cy="110" r="7" fill="#3a1f2a"/>
-            <circle cx="76" cy="107" r="2.4" fill="#fff"/><circle cx="128" cy="107" r="2.4" fill="#fff"/>
-            <path d="M90 136 Q100 128 110 136" stroke="#3a1f2a" stroke-width="4" fill="none" stroke-linecap="round"/>
-          </g>
-          <g class="f-cry">
-            <path d="M62 108 L84 104" stroke="#3a1f2a" stroke-width="4" stroke-linecap="round"/>
-            <path d="M116 104 L138 108" stroke="#3a1f2a" stroke-width="4" stroke-linecap="round"/>
-            <path d="M68 114 Q74 120 80 114" stroke="#3a1f2a" stroke-width="3" fill="none"/>
-            <path d="M120 114 Q126 120 132 114" stroke="#3a1f2a" stroke-width="3" fill="none"/>
-            <path class="tear" d="M70 120 q-5 9 0 12 q5 -3 0 -12 Z" fill="#8fd0f5"/>
-            <path class="tear b" d="M130 120 q-5 9 0 12 q5 -3 0 -12 Z" fill="#8fd0f5"/>
-            <ellipse cx="100" cy="140" rx="10" ry="8" fill="#3a1f2a"/>
-            <ellipse cx="100" cy="143" rx="6" ry="3.5" fill="#ef7c9c"/>
-          </g>
-          <g class="f-happy">
-            <path d="M64 108 Q74 96 84 108" stroke="#3a1f2a" stroke-width="4.5" fill="none" stroke-linecap="round"/>
-            <path d="M116 108 Q126 96 136 108" stroke="#3a1f2a" stroke-width="4.5" fill="none" stroke-linecap="round"/>
-            <path d="M88 126 Q100 142 112 126 Z" fill="#3a1f2a"/>
-            <path d="M93 131 Q100 138 107 131" fill="#ef7c9c"/>
-          </g>
-        </g>
-        <g class="heart-hold">
-          <path d="M100 176 C70 156 66 136 80 128 C90 122 98 130 100 136 C102 130 110 122 120 128 C134 136 130 156 100 176 Z" fill="#f2577f" stroke="#3a1f2a" stroke-width="3.5"/>
-          <ellipse cx="70" cy="150" rx="11" ry="9" fill="#fff" stroke="#3a1f2a" stroke-width="3.5"/>
-          <ellipse cx="130" cy="150" rx="11" ry="9" fill="#fff" stroke="#3a1f2a" stroke-width="3.5"/>
-        </g>
-      </g>
-    </svg>
+    <img class="bear" src="bear.jpg" alt="a little bear holding a heart saying I'm sorry" />
   </div>
 </template>
 
